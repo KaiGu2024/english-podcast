@@ -1,7 +1,7 @@
 # Ellie's English · 逐句精听英语学习工具
 
 <p align="center">
-  <a href="https://github.com/poliscinotdatasci/ellies-english-app/releases/latest"><img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20DMG%20%C2%B7%20Download%20for%20Mac-2563EB?style=for-the-badge" alt="⬇ 下载 DMG · Download for Mac" height="48"></a>
+  <a href="https://github.com/poliscinotdatasci/ellies-english-app/releases/latest"><img src=".github/download-dmg.svg" alt="⬇ 下载 DMG · Download for Mac" width="250"></a>
   <br>
   <sub>免费 Free · Apple 芯片 Apple silicon (M1+) · macOS 12+</sub>
 </p>
