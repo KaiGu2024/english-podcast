@@ -17,12 +17,14 @@ function save() {
   } catch { say('Browser storage is full or unavailable. Export your notes before leaving.'); }
 }
 function stopWork() {
+  automation.stop();
   if (worker) { worker.terminate(); URL.revokeObjectURL(worker.url); }
   worker=null;
   $('transcribe').textContent='Transcribe · 转录';
 }
 function open(file,name,episode=null) {
   $('saved').textContent='';
+  $('srt').hidden=true;
   podcasts.display(episode);
   stopWork();
   sound.pause();
@@ -75,17 +77,28 @@ sound.onloadedmetadata=()=>{
   if (episode) {
     say(episode.full ? 'Full episode. Switch to the short lesson for on-device transcription.' :
       lesson.lines.some(item=>item.en) ? 'Tap any word in the current line for a definition.' :
-      'Choose Transcribe to turn this excerpt into timed English sentences.');
+      'Select Transcribe for timed English captions.');
   } else say('Add SRT/VTT captions or transcribe a local file. Tap any word in the current line.');
   $('stars').checked=false;
-  select(lesson.index,!!episode);
+  const fresh=episode && !episode.full && navigator.onLine && automation.enabled() &&
+    !lesson.lines.some(x=>x.en || x.zh || x.note || x.star);
+  select(lesson.index,!!episode && !fresh);
+  if (fresh) transcribe(true);
+  else if (episode && !episode.full) automation.fill();
 };
 function transcript() {
+  $('srt').hidden=!lesson.lines.some(x=>x.en || x.zh);
   const frag=document.createDocumentFragment();
   lesson.lines.forEach((item,i)=>{
     if ($('stars').checked && !item.star) return;
     const text=$('english').checked && item.en ? item.en : 'Clip '+(i+1);
     const button=el('button',(item.star?'★ ':'')+time(item.start)+'  '+text);
+    if (item.zh && $('chinese').checked) {
+      const translation=el('span',item.zh);
+      translation.className='translation';
+      translation.lang='zh';
+      button.append(translation);
+    }
     button.setAttribute('aria-current',i===lesson.index);
     button.onclick=()=>select(i,true);
     frag.append(button);
@@ -145,6 +158,7 @@ $('edit').onclick=()=>{
 $('cancel').onclick=()=>$('editor').close();
 $('editForm').onsubmit=e=>{
   e.preventDefault();
+  delete line.generated;
   line.en=$('enText').value.trim(); line.zh=$('zhText').value.trim();
   $('editor').close(); save(); render();
 };
@@ -199,17 +213,25 @@ function captions(raw) {
   }
   return result;
 }
-function replaceLines(lines) {
+function replaceLines(lines,automatic=false) {
   lines=lines.map(item=>({...item,end:Math.min(item.end,lesson.duration)}))
     .filter(item=>item.start>=0 && item.start<item.end && (item.en||item.zh))
     .sort((a,b)=>a.start-b.start);
   if (!lines.length) return say('No usable lines found. Try a different file.');
-  if (lesson.lines.some(x=>x.en||x.zh||x.star||x.note) &&
+  if (automatic && lesson.lines.some(x=>x.en||x.zh)) return say('Kept your edited captions.');
+  if (automatic) {
+    for (const old of lesson.lines.filter(x=>x.star||x.note)) {
+      const match=lines.find(x=>x.end>old.start) || lines.at(-1);
+      if (old.star) match.star=true;
+      if (old.note) match.note=[match.note,old.note].filter(Boolean).join('\n');
+    }
+  } else if (lesson.lines.some(x=>x.en||x.zh||x.star||x.note) &&
       !confirm('Replace the current transcript, notes and stars? Cancel to export first.')) return say('Kept existing lines.');
   lesson.lines=lines;
   $('stars').checked=false;
-  select(0);
+  select(0,automatic && !$('historyBox').open && !$('options').open);
   say(lines.length+' lines ready. Tap any word in the current line for a definition.');
+  return true;
 }
 $('subFile').onchange=async e=>{
   const file=e.target.files[0], previous=lesson;
@@ -255,15 +277,22 @@ function sentences(chunks) {
   if (current) lines.push(current);
   return lines.map(item=>({...item,en:item.en.trim()}));
 }
-$('transcribe').onclick=async ()=>{
+$('transcribe').onclick=()=>transcribe(false);
+async function transcribe(automatic) {
   if (worker) { stopWork(); return say('Transcription cancelled.'); }
   if (!(media instanceof Blob)) return say('Download the audio and open it as a local file for transcription.');
   if (lesson.duration>1200) return say('For on-device transcription choose a clip up to 20 minutes or import subtitles.');
-  if (!confirm('Load Whisper Tiny English from Hugging Face and jsDelivr (about 65 MB on first use)? Audio stays on this device. Use short clips on phones.')) return;
+  if (!automatic && !confirm('Load Whisper Tiny English from Hugging Face and jsDelivr (about 65 MB on first use)? Audio stays on this device. Use short clips on phones.')) return;
+  automation.stop();
   sound.pause();
   const source=new Blob(['('+transcriber.toString()+')()'],{type:'text/javascript'});
   const url=URL.createObjectURL(source);
-  const task=worker=new Worker(url);
+  let task;
+  try { task=worker=new Worker(url); }
+  catch {
+    URL.revokeObjectURL(url);
+    return say('Transcription unavailable. Press Play to listen or add subtitles.');
+  }
   task.url=url;
   $('transcribe').textContent='Cancel · 取消';
   say('Preparing audio and loading the speech model…');
@@ -279,7 +308,11 @@ $('transcribe').onclick=async ()=>{
     if (data.error) return fail(data.error);
     if (data.message) return say(data.message);
     stopWork();
-    replaceLines(sentences(data.chunks||[]));
+    const lines=sentences(data.chunks||[]);
+    if (podcasts.current && !podcasts.current.full) {
+      for (const item of lines) item.generated=true;
+    }
+    if (replaceLines(lines,automatic)) automation.fill();
   };
   try {
     const context=new OfflineAudioContext(1,1,16000);
@@ -294,33 +327,22 @@ $('transcribe').onclick=async ()=>{
   } catch(error) { fail(error); }
 };
 
-let translator;
 $('translate').onclick=async ()=>{
   sound.pause();
   const target=line;
   const {en,zh}=target;
   if (zh && !confirm('Replace this Chinese line?')) return;
-  let result;
+  const original=lesson;
+  automation.stop();
   $('translate').disabled=true;
   try {
-    const pair={sourceLanguage:'en',targetLanguage:'zh'};
-    if ('Translator' in window && await Translator.availability(pair)!=='unavailable') {
-      say('Preparing on-device translation. Your browser may download a language pack.');
-      translator ||= await Translator.create(pair);
-      result=await translator.translate(en);
-    }
-  } catch { translator=null; }
-  try {
-    if (!result && target===line) {
+    let result=await automation.local(en);
+    if (!result && original===lesson && target===line && target.en===en) {
       if (!confirm('Local translation is unavailable. Send this line to MyMemory for online translation?\n\n'+en)) {
         return say('Translation cancelled.');
       }
       say('Translating…');
-      const response=await fetch('https://api.mymemory.translated.net/get?'+
-        new URLSearchParams({q:en,langpair:'en|zh-CN'}),{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
-      const data=await response.json();
-      if (!response.ok || +data.responseStatus!==200 || data.quotaFinished) throw Error();
-      result=data.responseData.translatedText;
+      result=await automation.remote(en);
     }
     if (target===line && target.en===en && target.zh===zh && result) {
       target.zh=result;
@@ -328,7 +350,7 @@ $('translate').onclick=async ()=>{
       save(); render();
       say('Translation saved. Use Edit line to correct it.');
     }
-  } catch { say('Translation unavailable. Add Chinese with Edit line or import bilingual captions.'); }
+  } catch { if (original===lesson) say('Translation unavailable. Add Chinese with Edit line or import bilingual captions.'); }
   finally { $('translate').disabled=!line?.en || !$('english').checked; }
 };
 function lookup(token) {
@@ -358,6 +380,19 @@ function showBook() {
   }));
 }
 showBook();
+function download(name,text,type) {
+  const a=el('a','Download');
+  a.href=URL.createObjectURL(new Blob([text],{type}));
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('srt').onclick=()=>{
+  const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',');
+  const blocks=lesson.lines.filter(x=>x.en||x.zh).map((x,i)=>
+    [i+1,stamp(x.start)+' --> '+stamp(x.end),x.en,x.zh].filter(Boolean).join('\r\n'));
+  download('listening-subtitles.srt','\uFEFF'+blocks.join('\r\n\r\n'),'application/x-subrip;charset=utf-8');
+};
 $('export').onclick=()=>{
   const text=['# '+(lesson?$('title').textContent:'Notebook'),''];
   if (lesson) for (const item of lesson.lines) {
@@ -365,9 +400,5 @@ $('export').onclick=()=>{
   }
   text.push('## Vocabulary','');
   for (const [word,meaning] of book) text.push('- **'+word+'** '+meaning);
-  const a=el('a','Download');
-  a.href=URL.createObjectURL(new Blob([text.join('\n')],{type:'text/markdown;charset=utf-8'}));
-  a.download='listening-notes.md';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  download('listening-notes.md',text.join('\n'),'text/markdown;charset=utf-8');
 };

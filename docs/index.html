@@ -27,6 +27,7 @@
 <label>Podcast<select id="show"></select></label>
 <button id="surprise" class="primary">Random lesson · 随机精听</button>
 </div>
+<button id="preferences">Podcast settings · 自动学习设置</button>
 <p id="source" hidden></p>
 <div class="row" id="episodeOptions" hidden>
 <button id="full">Full episode</button>
@@ -40,6 +41,7 @@
 <label class="button" id="subLabel" hidden>Subtitles · 字幕<input type="file" id="subFile" accept=".srt,.vtt,text/vtt,application/x-subrip"></label>
 <button id="transcribe" hidden>Transcribe · 转录</button>
 </div>
+<div class="row" id="batch" hidden><span id="batchText" role="status"></span><button id="retry">Translate remaining · 继续翻译</button></div>
 <p id="saved" role="status"></p>
 <p id="message" role="status"></p>
 </section>
@@ -70,12 +72,26 @@
 <div class="columns">
 <section><div class="row spread"><h3>Transcript</h3><label><input id="stars" type="checkbox"> Starred</label></div>
 <div id="lines"><p>Add .srt or .vtt subtitles after opening audio. Without captions, practice in short clips.</p></div></section>
-<section><div class="row spread"><h3>Notebook</h3><button id="export">Export .md</button></div>
+<section><div class="row spread"><h3>Notebook</h3><div class="row"><button id="srt" hidden>Export .srt</button><button id="export">Export .md</button></div></div>
 <p>Tap a word in the current sentence for its Chinese meaning. Save words here for review.</p>
 <div id="book"></div></section></div>
 <footer>Local audio stays on this device. Podcast requests go to publishers and their audio hosts. Reopen the same file to resume. Export before clearing browser storage.<br>
 <a href="ECDICT-LICENSE.txt">ECDICT · MIT</a> · <a href="https://github.com/KaiGu2024/ellies-english-app">GitHub</a></footer>
 </main>
+<dialog id="options" aria-labelledby="prefTitle">
+<h3 id="prefTitle">Podcast lessons · 自动学习</h3>
+<p>Whisper transcribes short excerpts on this device. The first download is about 65 MB. The browser may also download a translation pack.</p>
+<p>自动转录在本机完成。首次加载约 65 MB，离线翻译可能另需语言包。</p>
+<label>After choosing a podcast · 选择播客后
+<select id="mode">
+<option value="local">Auto · 本机转录和翻译</option>
+<option value="online">Auto · 本机优先，可用在线翻译</option>
+<option value="english">English · 仅自动转录</option>
+<option value="manual">Manual · 手动转录</option>
+</select></label>
+<p id="privacy">If local translation is unavailable, the online option sends English podcast sentences to MyMemory. Audio and notes stay on this device.</p>
+<p>仅在选择“可用在线翻译”且本机翻译不可用时，才会自动将英文播客字幕发送给 MyMemory。音频和笔记保留在本机。</p>
+<div class="row"><button id="apply" class="primary">Save · 保存</button><button id="dismiss">Cancel · 取消</button></div></dialog>
 <dialog id="historyBox" aria-labelledby="historyTitle">
 <div class="row spread"><h3 id="historyTitle">Learning history · 学习历史</h3><form method="dialog"><button>Close</button></form></div>
 <p>Podcast excerpts, captions and notes saved in this browser. Clearing site data removes them. Full episodes need internet.</p>
@@ -89,6 +105,7 @@
 <div class="row"><button class="primary">Save</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
 <script src="words.js"></script>
 <script src="app.js"></script>
+<script src="automation.js"></script>
 <script src="library.js"></script>
 <script src="podcasts.js"></script>
 <script src="install.js"></script>

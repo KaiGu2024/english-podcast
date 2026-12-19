@@ -14,11 +14,19 @@ Select **Random lesson · 随机精听** to start listening. Choose a topic to n
 | US politics | [The Political Scene](https://podcasts.apple.com/us/podcast/id268213039), [The Dispatch Podcast](https://podcasts.apple.com/us/podcast/id1493229344), [Why Is This Happening? with Chris Hayes](https://podcasts.apple.com/us/podcast/id1382983397) |
 
 - Random mode shuffles shows and favors unseen episodes among the latest three. It checks the past 21 days for politics and 90 days for social science. Specific shows always start with their newest eligible episode.
-- Practice a short excerpt, usually one to two minutes, taken a few minutes into the episode. It can start mid-sentence or include ads. Select **Transcribe** for timed English lines, or **Full episode** to stream the entire program. **Back to lesson** restores the excerpt.
-- Use the **Podcast** menu to resume one of the last 12 lessons. Reopening fetches the audio again. Publishers may remove episodes or change the ad mix, which can affect timing and saved progress. Export important notes.
-- Podcast requests go directly to the feed and audio providers, including their delivery or ad services. A short lesson requests about 2 MB of audio plus the feed. Audio stays in the browser during practice. No recording is republished here.
+- Practice an excerpt of roughly one to two minutes, taken a few minutes into the episode. It can start mid-sentence or include ads. **Full episode** streams the entire program. **Back to lesson** restores the excerpt.
+- The first time you start a podcast, choose an automation mode. The browser remembers it. Change it in **Podcast settings · 自动学习设置**.
+- A new lesson saves its audio, transcribes it on this device and begins playback with timed English lines. Chinese translations appear as they finish in both the player and **Transcript**. **Notebook** holds your saved words. The English-only and manual modes skip automatic translation.
+- Local translation needs a supported browser and language pack. Only the online fallback option lets the app automatically send generated English podcast lines to MyMemory when local translation fails or times out. Edited or imported lines are excluded. Use **Retry** to fill missing translations after a connection or quota failure.
+- Publishers and their delivery providers receive requests for feeds and audio. Each excerpt requests about 2 MB of audio plus the feed. Audio and personal notes stay on your device.
 
-**中文**　点击“随机精听”即可收听近期播客。可限定社会科学或美国政治，也可指定节目，点击“最新一期”。点击“转录”生成逐句英文字幕，点击 Full episode 收听完整节目。在 Podcast 菜单中可继续最近的练习。
+### Learning history · 学习历史
+
+Open **History** to resume a saved excerpt at the last sentence, even offline. The browser stores audio, timestamps, captions, notes, stars and progress in IndexedDB. Remove a lesson to free space. Saved vocabulary stays in the notebook. The Podcast menu also lists the last 12 excerpts. Older lessons from before this update need to be reopened online once to save the audio when still available.
+
+Use the same device, browser profile and app address. The web app and downloaded HTML have separate storage. Full streams and imported recordings are not copied to history. Reopen local files to restore their notes. Clearing browser data or running out of storage can remove offline access. **Export .md** saves notes and vocabulary. **Export .srt** saves timed subtitles. Both use the browser’s download settings.
+
+**中文**　首次点击“随机精听”时可设置自动转录和翻译。若本机翻译不可用，可选择“本机优先，可用在线翻译”。在线服务只接收自动生成的英文播客字幕。学习历史保存在当前浏览器中，可离线恢复片段、字幕、进度、星标和笔记。点击“学习历史”继续或删除练习。手动导出的文件保存在浏览器指定的下载目录。
 
 ## Installation and local audio
 
@@ -33,10 +41,10 @@ Select **Random lesson · 随机精听** to start listening. Choose a topic to n
 
 - Once loaded, local playback, captions, notes and the glossary work offline. The browser stores transcript and notebook data locally. Reopen the same audio file to resume. Clearing site data removes these records.
 - Optional [Whisper Tiny English](https://huggingface.co/Xenova/whisper-tiny.en) transcription downloads models and code from Hugging Face and jsDelivr. Allow roughly 65 MB initially. Audio stays on the device. Memory and speed vary, so try a short clip first. Check timings and text before studying.
-- Translation first tries the [browser's on-device translator](https://developer.chrome.com/docs/ai/translator-api), which may download language data. If unavailable, the app asks before sending the selected sentence to MyMemory. You can decline and enter the translation yourself.
+- Manual line translation first tries the [browser's on-device translator](https://developer.chrome.com/docs/ai/translator-api), which may download language data. If unavailable, the app asks before sending the selected sentence to MyMemory. You can decline and enter the translation yourself.
 - The offline glossary contains 28,131 selected [ECDICT](https://github.com/skywind3000/ECDICT/tree/39cfb9672c0906b63569e0453c2e6abfb9ab182a) entries with abbreviated definitions. See the [MIT notice](docs/ECDICT-LICENSE.txt).
 
-Serve `docs/` on localhost for development. Run `node pack.cjs` to create the HTML in `dist/`. The glossary is included. To regenerate it, run `python dictionary.py path/to/ecdict.csv` using the linked revision. Increment the cache version in `docs/sw.js` for updates.
+Serve `docs/` on localhost for development. Run `node pack.cjs` to create the HTML in `dist/`. The glossary is included. To regenerate it, run `python dictionary.py path/to/ecdict.csv` using the linked revision. Increment the cache version in `docs/sw.js` for updates. To test offline restore, translation consent, partial failure, retries and SRT export, install Playwright and Chrome, build the HTML and run `node tests/podcast.cjs`. The test uses simulated feeds, audio and translation services.
 
 ## Original macOS distribution information
 

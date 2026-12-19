@@ -58,6 +58,14 @@ button,.button,select{padding:10px 11px;font-size:15px}
 .row{gap:9px}small{font-size:11px}
 }
 
+#library #preferences{color:#ffcca9;background:transparent;font-size:14px;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+#options{max-height:90vh}
+#options p{font-size:14px;margin:12px 0}
+#mode{display:block;width:100%;margin-top:5px}
+#batch{margin-top:14px}
+#batchText{flex:1;min-width:170px}
+#retry{font-size:14px;padding:8px}
+#lines .translation{display:block;color:#624e76;margin:3px 0}
 #historyBox{width:min(94vw,690px);max-height:85vh}
 #past{display:grid;gap:12px}
 #past article{background:#f7f5fa;border-radius:14px;padding:14px;overflow-wrap:anywhere}

@@ -127,6 +127,7 @@ const podcasts=(()=>{
       status.textContent='Podcast lessons need internet. You can still open local audio.';
       return;
     }
+    if (!automation.prepare(discover)) return;
     const selected=resumeEntry?.id || Number(menu.value);
     const pool=choices().filter(s=>!selected || s.id===selected);
     const request=pending=new AbortController();

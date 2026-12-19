@@ -98,6 +98,7 @@ const archive=(()=>{
         $('player').hidden=$('subLabel').hidden=$('transcribe').hidden=true;
         $('title').textContent='What shall we listen to?';
         $('saved').textContent='';
+        $('srt').hidden=true;
         $('lines').replaceChildren();
         say('');
       }
