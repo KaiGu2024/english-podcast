@@ -19,13 +19,14 @@ function stopWork() {
   worker=null;
   $('transcribe').textContent='Transcribe · 转录';
 }
-function open(file,name) {
+function open(file,name,episode=null) {
+  podcasts.display(episode);
   stopWork();
   sound.pause();
   if (media instanceof Blob) URL.revokeObjectURL(sound.src);
   sound.playbackRate=Number($('speed').value);
   media=file;
-  session=prefix+'lesson.'+(typeof file==='string' ? file.split('?')[0] : [name,file.size,file.lastModified].join('|'));
+  session=prefix+'lesson.'+(episode ? episode.key : typeof file==='string' ? file.split('?')[0] : [name,file.size,file.lastModified].join('|'));
   lesson=line=null;
   $('player').hidden=$('subLabel').hidden=$('transcribe').hidden=true;
   $('lines').replaceChildren();
@@ -48,23 +49,33 @@ $('link').onclick=()=>{
     open(source.href,source.pathname.split('/').pop() || source.hostname);
   } catch { say('Enter a valid HTTPS link to an audio file.'); }
 };
-sound.onerror=()=>say('Cannot play this recording. Try a local MP3 or WAV file.');
+sound.onerror=()=>say(podcasts.current ? 'This audio is unavailable. Try another lesson or open the show website.' :
+  'Cannot play this recording. Try a local MP3 or WAV file.');
 sound.onloadedmetadata=()=>{
   const duration=sound.duration;
   if (!Number.isFinite(duration) || duration<=0 || duration>86400) {
     return say('Choose a finite audio file up to 24 hours long.');
   }
+  // A publisher may change the ad mix or bitrate. Preserve earlier notes if
+  // a new stream has a different duration instead of overwriting its lesson.
+  if (podcasts.current) session+='.'+Math.round(duration);
   lesson=JSON.parse(localStorage.getItem(session)||'null');
-  if (!lesson || lesson.duration!==duration) {
+  if (!lesson || (!podcasts.current && lesson.duration!==duration)) {
     const lines=Array.from({length:Math.ceil(duration/8)},(_,i)=>({
       start:i*8,end:Math.min(i*8+8,duration),en:'',zh:''
     }));
     lesson={lines,index:0,duration};
   }
   $('player').hidden=$('subLabel').hidden=$('transcribe').hidden=false;
-  say('Add SRT/VTT captions or transcribe a local file. Tap any word in the current line.');
+  const episode=podcasts.current;
+  $('transcribe').hidden=!!episode?.full;
+  if (episode) {
+    say(episode.full ? 'Full episode. Switch to the short lesson for on-device transcription.' :
+      lesson.lines.some(item=>item.en) ? 'Tap any word in the current line for a definition.' :
+      'Choose Transcribe to turn this excerpt into timed English sentences.');
+  } else say('Add SRT/VTT captions or transcribe a local file. Tap any word in the current line.');
   $('stars').checked=false;
-  select(lesson.index);
+  select(lesson.index,!!episode);
 };
 function transcript() {
   const frag=document.createDocumentFragment();

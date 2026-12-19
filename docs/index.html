@@ -15,10 +15,27 @@
 <main>
 <section id="library">
 <small>LISTENING PRACTICE &nbsp; / &nbsp; 逐句精听</small>
-<h2 id="title">Bring your own audio.</h2>
-<p id="intro">Choose a recording, then add subtitles or transcribe it on this device.</p>
+<h2 id="title">What shall we listen to?</h2>
+<p id="intro">Start a short lesson from a recent podcast, or open your own recording.</p>
+<div id="podcasts">
+<div class="row filters">
+<label>Topic<select id="topic">
+<option value="all">All topics</option>
+<option value="research">Social science</option>
+<option value="politics">US politics</option>
+</select></label>
+<label>Podcast<select id="show"></select></label>
+<button id="surprise" class="primary">Random lesson · 随机精听</button>
+</div>
+<p id="source" hidden></p>
+<div class="row" id="episodeOptions" hidden>
+<button id="full">Full episode</button>
+<a id="publisher" target="_blank" rel="noopener noreferrer">Apple Podcasts ↗</a>
+</div>
+<p id="podStatus" role="status"></p>
+</div>
 <div class="row">
-<label class="button primary">Open audio · 选择音频<input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
+<label class="button">Open audio · 选择音频<input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
 <button id="link">Audio URL</button>
 <label class="button" id="subLabel" hidden>Subtitles · 字幕<input type="file" id="subFile" accept=".srt,.vtt,text/vtt,application/x-subrip"></label>
 <button id="transcribe" hidden>Transcribe · 转录</button>
@@ -55,7 +72,7 @@
 <section><div class="row spread"><h3>Notebook</h3><button id="export">Export .md</button></div>
 <p>Tap a word in the current sentence for its Chinese meaning. Save words here for review.</p>
 <div id="book"></div></section></div>
-<footer>Audio stays on this device. Reopen the same file to resume. Export before clearing browser storage.<br>
+<footer>Local audio stays on this device. Podcast requests go to publishers and their audio hosts. Reopen the same file to resume. Export before clearing browser storage.<br>
 <a href="ECDICT-LICENSE.txt">ECDICT · MIT</a> · <a href="https://github.com/KaiGu2024/ellies-english-app">GitHub</a></footer>
 </main>
 <dialog id="instructions"><h3>Install · 安装</h3><p>Open the link in Edge on Windows or Chrome on Android. Use Install app or Add to Home screen from the browser menu.</p>
@@ -67,5 +84,6 @@
 <div class="row"><button class="primary">Save</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
 <script src="words.js"></script>
 <script src="app.js"></script>
+<script src="podcasts.js"></script>
 <script src="install.js"></script>
 </body></html>

@@ -4,8 +4,26 @@
 
 This is an independent listening app inspired by [Shengqiao Lin’s Ellie’s English](https://github.com/poliscinotdatasci/ellies-english-app). The upstream repository distributes a Mac build without its source. Line by Line uses its own implementation and does not include that binary or its assets.
 
+## Start a podcast lesson
+
+Select **Random lesson · 随机精听** to start listening. Choose a topic to narrow the selection or choose one podcast and press **Play latest**. The app checks the publisher’s RSS feed on demand. No account or API key is needed. If autoplay is blocked, press **Play**.
+
+| Topic | Podcasts |
+| --- | --- |
+| Social science | [Social Science Bites](https://podcasts.apple.com/us/podcast/id524122804), [Speaking of Psychology](https://podcasts.apple.com/us/podcast/id705934263), [EconTalk](https://podcasts.apple.com/us/podcast/id135066958), [The Insightful Leader](https://podcasts.apple.com/us/podcast/id294932425) |
+| US politics | [The Political Scene](https://podcasts.apple.com/us/podcast/id268213039), [The Dispatch Podcast](https://podcasts.apple.com/us/podcast/id1493229344), [Why Is This Happening? with Chris Hayes](https://podcasts.apple.com/us/podcast/id1382983397) |
+
+- Random mode shuffles shows and favors unseen episodes among the latest three. It checks the past 21 days for politics and 90 days for social science. Specific shows always start with their newest eligible episode.
+- Practice a short excerpt, usually one to two minutes, taken a few minutes into the episode. It can start mid-sentence or include ads. Select **Transcribe** for timed English lines, or **Full episode** to stream the entire program. **Back to lesson** restores the excerpt.
+- Use the **Podcast** menu to resume one of the last 12 lessons. Reopening fetches the audio again. Publishers may remove episodes or change the ad mix, which can affect timing and saved progress. Export important notes.
+- Podcast requests go directly to the feed and audio providers, including their delivery or ad services. A short lesson requests about 2 MB of audio plus the feed. Audio stays in the browser during practice. No recording is republished here.
+
+**中文**　点击“随机精听”即可收听近期播客。可限定社会科学或美国政治，也可指定节目，点击“最新一期”。点击“转录”生成逐句英文字幕，点击 Full episode 收听完整节目。在 Podcast 菜单中可继续最近的练习。
+
+## Installation and local audio
+
 1. Open in Edge or Chrome on Windows, or Chrome on Android. Select **Install** or use the browser's Install app / Add to Home screen menu. On Windows you can also open the downloaded HTML directly. File and web versions have separate storage.
-2. **Open audio** accepts local MP3, WAV and other formats your browser can decode. Direct HTTPS audio links require a host that supports playback and seeking. Save the file locally for transcription. Podcast pages and feeds are unsupported.
+2. **Open audio** accepts local MP3, WAV and other formats your browser can decode. Direct HTTPS audio links require a host that supports playback and seeking. Save the file locally for transcription. For podcasts use the built-in list. The URL field only accepts direct audio links.
 3. **Subtitles** loads UTF-8 SRT or WebVTT. Put Chinese on a separate line in the same cue. Or choose **Transcribe** to generate timed English sentences from a local clip up to 20 minutes. For longer recordings, use subtitles or the default eight-second clips.
 4. Choose 1, 3, 5 or infinite repetitions, change speed, toggle subtitles, edit lines or star a favorite. **Translate** translates the current line. Tap a word to look it up and save it. **Export .md** saves the current transcript, notes, stars and vocabulary.
 

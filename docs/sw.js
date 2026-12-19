@@ -1,7 +1,7 @@
 // Keep cache operations inside this project's namespace on GitHub Pages.
 const prefix = 'linebyline-shell-';
-const current = prefix + '1';
-const files = ['./','index.html','app.css','app.js','install.js','app.webmanifest',
+const current = prefix + '2';
+const files = ['./','index.html','app.css','app.js','install.js','podcasts.js','app.webmanifest',
   'icon-192.png','icon-512.png','words.js', 'ECDICT-LICENSE.txt'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(current).then(cache => cache.addAll(
