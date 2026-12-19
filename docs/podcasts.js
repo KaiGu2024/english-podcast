@@ -59,10 +59,22 @@ const podcasts=(()=>{
     $('full').textContent=episode.full?'Back to lesson':'Full episode';
   }
   function play(episode,full=false) {
+    const savedLesson=full ? null : archive.lessonFor(episode);
     const key='podcast.'+episode.show.id+'.'+episode.guid+(full?'.full':'.clip');
-    open(full?episode.url:episode.clip,episode.title,{...episode,full,key});
+    open(full?episode.url:episode.clip,episode.title,{...episode,full,key,savedLesson});
   }
-  $('full').onclick=()=>play(current,!current.full);
+  $('full').onclick=async ()=>{
+    if (current.full || current.url) return play(current,!current.full);
+    const target=current;
+    status.textContent='Looking up full episode…';
+    try {
+      const list=await episodes(target.show,new AbortController().signal);
+      if (current!==target) return;
+      const match=list.find(ep=>ep.guid===target.guid);
+      if (!match) throw Error();
+      play({...current,url:match.url},true);
+    } catch { if (current===target) status.textContent='Full episode unavailable. Your saved excerpt is still here.'; }
+  };
 
   // Fetch only after a click. Never proxy streams or store publisher tracking URLs.
   async function episodes(show,signal) {
@@ -109,11 +121,12 @@ const podcasts=(()=>{
 
   async function discover() {
     if (pending) return cancel();
+    const resumeEntry=menu.value.startsWith('recent-') ? recent[Number(menu.value.slice(7))] : null;
+    if (resumeEntry && await archive.restore(resumeEntry.id,resumeEntry.guid)) return;
     if (!navigator.onLine) {
       status.textContent='Podcast lessons need internet. You can still open local audio.';
       return;
     }
-    const resumeEntry=menu.value.startsWith('recent-') ? recent[Number(menu.value.slice(7))] : null;
     const selected=resumeEntry?.id || Number(menu.value);
     const pool=choices().filter(s=>!selected || s.id===selected);
     const request=pending=new AbortController();
@@ -141,7 +154,8 @@ const podcasts=(()=>{
         if (!item) throw Error('No recent episode');
         if (request.signal.aborted) return;
         status.textContent='Loading a short excerpt from '+show.name+'…';
-        item.clip=await excerpt(item.url,request.signal);
+        const stored=await archive.clipFor(item.show.id,item.guid);
+        item.clip=stored || await excerpt(item.url,request.signal);
         if (request.signal.aborted) return;
         recent=[{id:show.id,guid:item.guid,title:item.title},
           ...recent.filter(r=>r.id!==show.id || r.guid!==item.guid)].slice(0,12);
@@ -163,5 +177,10 @@ const podcasts=(()=>{
   menu.onchange=label;
   start.onclick=discover;
   updateMenu();
-  return {display,get current(){return current;}};
+  function forget(id,guid) {
+    recent=recent.filter(entry=>entry.id!==id || entry.guid!==guid);
+    localStorage.setItem(storage,JSON.stringify(recent));
+    updateMenu();
+  }
+  return {display,play,cancel,forget,get current(){return current;}};
 })();

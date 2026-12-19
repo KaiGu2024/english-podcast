@@ -9,9 +9,11 @@ const prefix='line-by-line.v1.';
 const book=new Map(JSON.parse(localStorage.getItem(prefix+'book')||'[]'));
 let media, session, lesson, line, repeats, worker;
 function save() {
+  const clip=podcasts.current && !podcasts.current.full;
+  if (lesson && clip) archive.save(podcasts.current,lesson,session);
   try {
     localStorage.setItem(prefix+'book',JSON.stringify([...book]));
-    if (lesson) localStorage.setItem(session,JSON.stringify(lesson));
+    if (lesson && !clip) localStorage.setItem(session,JSON.stringify(lesson));
   } catch { say('Browser storage is full or unavailable. Export your notes before leaving.'); }
 }
 function stopWork() {
@@ -20,6 +22,7 @@ function stopWork() {
   $('transcribe').textContent='Transcribe · 转录';
 }
 function open(file,name,episode=null) {
+  $('saved').textContent='';
   podcasts.display(episode);
   stopWork();
   sound.pause();
@@ -59,7 +62,7 @@ sound.onloadedmetadata=()=>{
   // A publisher may change the ad mix or bitrate. Preserve earlier notes if
   // a new stream has a different duration instead of overwriting its lesson.
   if (podcasts.current) session+='.'+Math.round(duration);
-  lesson=JSON.parse(localStorage.getItem(session)||'null');
+  lesson=podcasts.current?.savedLesson || JSON.parse(localStorage.getItem(session)||'null');
   if (!lesson || (!podcasts.current && lesson.duration!==duration)) {
     const lines=Array.from({length:Math.ceil(duration/8)},(_,i)=>({
       start:i*8,end:Math.min(i*8+8,duration),en:'',zh:''

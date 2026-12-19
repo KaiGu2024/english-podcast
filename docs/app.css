@@ -58,6 +58,18 @@ button,.button,select{padding:10px 11px;font-size:15px}
 .row{gap:9px}small{font-size:11px}
 }
 
+#historyBox{width:min(94vw,690px);max-height:85vh}
+#past{display:grid;gap:12px}
+#past article{background:#f7f5fa;border-radius:14px;padding:14px;overflow-wrap:anywhere}
+#past p{margin:5px 0 12px;font-size:14px}
+#past button{padding:8px 12px}
+#library #saved{color:var(--peach);font-size:14px;margin:12px 0 0}
+#saved:empty{display:none}
+@media(max-width:600px){
+header{flex-wrap:wrap;gap:10px}
+header .row{gap:6px}
+header button{font-size:14px;padding:8px}
+}
 #podcasts{margin:18px 0}
 .filters{align-items:flex-end}
 .filters label{font-size:14px;color:#e6e1f4;min-width:0}
