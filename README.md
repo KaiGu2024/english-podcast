@@ -8,6 +8,10 @@ any word with one click.
 一款**免费**的 Mac 精听工具：把音频逐句拆分、本机离线识别英文、自动配上中文翻译，
 点任意单词即弹出词典。所有识别与查词都在本机进行，无需联网。
 
+> **v1.7.0 更新：** 修复中文翻译失效的问题；新增苹果本机翻译（macOS 15+，可离线）；
+> 翻译服务可自动切换，也可自己选。旧版翻译用不了的，请下载新版。
+> See the [release notes](../../releases/latest).
+
 > Free / 公益软件。Made by [Shengqiao Lin](https://shengqiaolin.com).
 
 ---
@@ -42,16 +46,21 @@ Because the app isn't notarized, macOS blocks it the first time. Any one of thes
   **entirely on-device** (takes seconds).
 - **Click any word** for an instant dictionary (IPA, definitions, exam tags); save it
   to your notebook.
-- **Chinese translation** appears under each line (the only feature that uses the
-  network; playback and transcription work fully offline).
+- **Chinese translation** appears under each line, free and with no account. The app
+  uses Microsoft online and switches automatically to Apple's on-device translation
+  (macOS 15+, works offline after a one-time language download), Google or MyMemory
+  when needed. You can also pick a service in Settings.
+  中文翻译免费、免注册，自动挑选可用的服务，也可以在"设置"里自己选。
 - Loop a sentence (3 / 5 / ∞), adjust speed (0.5×–1.5×), hide the English or Chinese
   subtitle for pure listening, star sentences, and export sentences + notes to
   `.md` / `.txt`.
 
 ## Privacy / 隐私
 
-Speech recognition and the dictionary are **fully offline**. Only translation calls
-the network. Your audio, subtitles, and notes stay on your machine at
+Speech recognition and the dictionary are **fully offline**. Translation
+normally sends the English sentence to an online service; choose Apple translation in
+Settings to translate on your Mac instead (an online service is used only if it is
+unavailable). Your audio, subtitles, and notes stay on your machine at
 `~/Library/Application Support/ellies-english/`.
 
 ## License / 许可
