@@ -1,3 +1,27 @@
+# Line by Line · 逐句精听
+
+**[Open & install on Windows and Android](https://kaigu2024.github.io/ellies-english-app/)** · [Download standalone HTML](https://github.com/KaiGu2024/ellies-english-app/releases/latest/download/Line-by-Line.html)
+
+This is an independent listening app inspired by [Shengqiao Lin’s Ellie’s English](https://github.com/poliscinotdatasci/ellies-english-app). The upstream repository distributes a Mac build without its source. Line by Line uses its own implementation and does not include that binary or its assets.
+
+1. Open in Edge or Chrome on Windows, or Chrome on Android. Select **Install** or use the browser's Install app / Add to Home screen menu. On Windows you can also open the downloaded HTML directly. File and web versions have separate storage.
+2. **Open audio** accepts local MP3, WAV and other formats your browser can decode. Direct HTTPS audio links require a host that supports playback and seeking. Save the file locally for transcription. Podcast pages and feeds are unsupported.
+3. **Subtitles** loads UTF-8 SRT or WebVTT. Put Chinese on a separate line in the same cue. Or choose **Transcribe** to generate timed English sentences from a local clip up to 20 minutes. For longer recordings, use subtitles or the default eight-second clips.
+4. Choose 1, 3, 5 or infinite repetitions, change speed, toggle subtitles, edit lines or star a favorite. **Translate** translates the current line. Tap a word to look it up and save it. **Export .md** saves the current transcript, notes, stars and vocabulary.
+
+**中文**　请使用 Windows 的 Edge 或 Chrome，安卓的 Chrome 打开上方网页，点“安装”或通过浏览器菜单“添加到主屏幕”。选择本地音频后，可导入 SRT/VTT 双语字幕或在本机转录不超过 20 分钟的英文录音。点击单词查词，点 Translate 翻译当前句子。再次打开同一音频即可继续练习。清除浏览器数据前请导出笔记。
+
+### Offline use and privacy
+
+- Once loaded, local playback, captions, notes and the glossary work offline. The browser stores transcript and notebook data locally. Reopen the same audio file to resume. Clearing site data removes these records.
+- Optional [Whisper Tiny English](https://huggingface.co/Xenova/whisper-tiny.en) transcription downloads models and code from Hugging Face and jsDelivr. Allow roughly 65 MB initially. Audio stays on the device. Memory and speed vary, so try a short clip first. Check timings and text before studying.
+- Translation first tries the [browser's on-device translator](https://developer.chrome.com/docs/ai/translator-api), which may download language data. If unavailable, the app asks before sending the selected sentence to MyMemory. You can decline and enter the translation yourself.
+- The offline glossary contains 28,131 selected [ECDICT](https://github.com/skywind3000/ECDICT/tree/39cfb9672c0906b63569e0453c2e6abfb9ab182a) entries with abbreviated definitions. See the [MIT notice](docs/ECDICT-LICENSE.txt).
+
+Serve `docs/` on localhost for development. Run `node pack.cjs` to create the HTML in `dist/`. The glossary is included. To regenerate it, run `python dictionary.py path/to/ecdict.csv` using the linked revision. Increment the cache version in `docs/sw.js` for updates.
+
+## Original macOS distribution information
+
 # Ellie's English · 逐句精听英语学习工具
 
 <p align="center">

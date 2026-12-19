@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2c2858">
+<title>Line by Line · 逐句精听</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><h1><img src="icon-192.png" alt=""> Line by Line</h1>
+<button id="install">Install · 安装</button></header>
+<main>
+<section id="library">
+<small>LISTENING PRACTICE &nbsp; / &nbsp; 逐句精听</small>
+<h2 id="title">Bring your own audio.</h2>
+<p id="intro">Choose a recording, then add subtitles or transcribe it on this device.</p>
+<div class="row">
+<label class="button primary">Open audio · 选择音频<input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
+<button id="link">Audio URL</button>
+<label class="button" id="subLabel" hidden>Subtitles · 字幕<input type="file" id="subFile" accept=".srt,.vtt,text/vtt,application/x-subrip"></label>
+<button id="transcribe" hidden>Transcribe · 转录</button>
+</div>
+<p id="message" role="status"></p>
+</section>
+<section id="player" hidden>
+<div class="row spread"><small id="position"></small><button id="star">☆ Star</button></div>
+<div id="sentence"></div><p id="zh" lang="zh"></p>
+<audio id="sound" preload="metadata"></audio>
+<input id="seek" aria-label="Position within line" type="range" min="0" max="1" value="0" step=".01">
+<div class="row spread"><span id="time"></span><span id="repeat"></span></div>
+<div class="row center">
+<button id="prev" aria-label="Previous line">|◀</button>
+<button id="play" class="primary">▶ Play</button>
+<button id="next" aria-label="Next line">▶|</button>
+</div>
+<div class="row center">
+<label>Speed <select id="speed"><option>.5</option><option>.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
+<label>Loop <select id="loops"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option><option value="0">∞</option></select></label>
+<label><input id="auto" type="checkbox" checked> Auto-next</label>
+</div>
+<div class="row center">
+<label><input type="checkbox" id="english" checked> English</label>
+<label><input type="checkbox" id="chinese" checked> 中文</label>
+<button id="translate">Translate</button>
+<button id="edit">Edit line</button>
+</div>
+<label>My note · 笔记<textarea id="note" rows="2" placeholder="What did you hear?"></textarea></label>
+</section>
+<div class="columns">
+<section><div class="row spread"><h3>Transcript</h3><label><input id="stars" type="checkbox"> Starred</label></div>
+<div id="lines"><p>Add .srt or .vtt subtitles after opening audio. Without captions, practice in short clips.</p></div></section>
+<section><div class="row spread"><h3>Notebook</h3><button id="export">Export .md</button></div>
+<p>Tap a word in the current sentence for its Chinese meaning. Save words here for review.</p>
+<div id="book"></div></section></div>
+<footer>Audio stays on this device. Reopen the same file to resume. Export before clearing browser storage.<br>
+<a href="ECDICT-LICENSE.txt">ECDICT · MIT</a> · <a href="https://github.com/KaiGu2024/ellies-english-app">GitHub</a></footer>
+</main>
+<dialog id="instructions"><h3>Install · 安装</h3><p>Open the link in Edge on Windows or Chrome on Android. Use Install app or Add to Home screen from the browser menu.</p>
+<p>请在浏览器菜单选择“安装应用”或“添加到主屏幕”。</p>
+<p><a href="https://kaigu2024.github.io/ellies-english-app/">Open Line by Line</a></p>
+<form method="dialog"><button>Close</button></form></dialog>
+<dialog id="word"><h3 id="term"></h3><p id="meaning"></p><form method="dialog" class="row"><button id="saveWord" class="primary">Save word</button><button>Close</button></form></dialog>
+<dialog id="editor"><form id="editForm"><label>English<textarea id="enText" rows="3"></textarea></label><label>中文<textarea id="zhText" rows="2"></textarea></label>
+<div class="row"><button class="primary">Save</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+<script src="words.js"></script>
+<script src="app.js"></script>
+<script src="install.js"></script>
+</body></html>
